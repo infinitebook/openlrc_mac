@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 import uuid
 from collections.abc import Callable
@@ -18,6 +19,8 @@ from openlrc.workflow import CancellationToken, WorkflowEvent, WorkflowResult
 
 QueueChangedCallback = Callable[[dict[str, object]], None]
 WorkflowEventCallback = Callable[[QueueEntry, WorkflowEvent], None]
+
+logger = logging.getLogger(__name__)
 
 
 class QueueFullError(RuntimeError):
@@ -266,7 +269,7 @@ class WorkflowQueueController:
             try:
                 self._on_queue_changed(self.snapshot())
             except Exception:
-                pass
+                logger.exception("Queue change callback failed.")
 
 
 def _display_name(paths: list[str]) -> str:

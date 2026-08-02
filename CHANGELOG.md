@@ -40,9 +40,17 @@ desktop distribution outside the current release scope.
 - Development GUI startup uses the existing uv environment with `--no-sync`,
   so opening Electron never resolves, downloads, or mutates Python dependencies.
 
+### Fixed
+
+- Kept queue processing isolated from desktop notification callback failures
+  while logging their tracebacks for diagnosis. Queue privacy regression tests
+  now use pytest-owned paths and runtime-generated sensitive markers so security
+  scanning can distinguish the fixtures from real temporary-path and credential
+  problems.
+
 ### Validation
 
-- GUI verification currently covers 17 component/integration tests, 20 focused
+- GUI verification currently covers 17 component/integration tests, 21 focused
   Python bridge and queue tests, and 8 Electron end-to-end scenarios.
 - A real short CPU workflow smoke validates serial execution and confirms that
   a user-cancelled active task is not returned by the desktop History API.

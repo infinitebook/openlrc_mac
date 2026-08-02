@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import stat
 import threading
 import time
@@ -77,14 +78,16 @@ def _ready(*_args) -> PreflightReport:
 
 def test_queue_repository_is_private_secret_free_and_recovers_active_as_paused(tmp_path: Path) -> None:
     path = tmp_path / "queue.json"
+    media_path = str(tmp_path / "audio.wav")
+    sensitive_value = f"{tmp_path.name}-sensitive-value"
     repository = QueueRepository(path)
     entry = QueueEntry(
         queue_id="queue-1",
         state=QueueEntryState.ACTIVE,
         workflow="transcribe",
         display_name="audio.wav",
-        draft_recipe={"paths": ["/tmp/audio.wav"], "api_key": "must-not-leak"},
-        settings_snapshot={"providers": {"openai": {"password": "must-not-leak"}}},
+        draft_recipe={"paths": [media_path], "api_key": sensitive_value},
+        settings_snapshot={"providers": {"openai": {"password": sensitive_value}}},
         operation_id="operation-1",
         job_id="job-1",
     )
@@ -97,9 +100,34 @@ def test_queue_repository_is_private_secret_free_and_recovers_active_as_paused(t
     assert recovered.entries[0].state is QueueEntryState.BLOCKED
     assert recovered.entries[0].operation_id is None
     raw = path.read_text(encoding="utf-8")
-    assert "must-not-leak" not in raw
+    assert sensitive_value not in raw
     assert "api_key" not in raw
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_queue_change_callback_failure_is_logged_without_escaping(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    def fail_callback(_snapshot: dict[str, object]) -> None:
+        raise RuntimeError("renderer callback failed")
+
+    controller = WorkflowQueueController(
+        QueueRepository(tmp_path / "queue.json"),
+        job_controller=FakeJobController(),  # type: ignore[arg-type]
+        on_queue_changed=fail_callback,
+    )
+
+    queue_logger = logging.getLogger("openlrc.application.workflow_queue")
+    queue_logger.addHandler(caplog.handler)
+    try:
+        with caplog.at_level(logging.ERROR, logger=queue_logger.name):
+            snapshot = controller.pause()
+    finally:
+        queue_logger.removeHandler(caplog.handler)
+
+    assert snapshot["paused"] is True
+    assert "Queue change callback failed." in caplog.text
+    assert "renderer callback failed" in caplog.text
 
 
 def test_queue_runs_fifo_with_only_one_active_worker(tmp_path: Path, monkeypatch) -> None:
