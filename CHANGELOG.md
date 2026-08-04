@@ -21,6 +21,10 @@ desktop distribution outside the current release scope.
 - Added System, Light, and Dark appearance modes; a persistent collapsible
   sidebar; English and Simplified Chinese UI; keyboard/focus behavior; reduced
   motion support; and accessible React Aria interaction semantics.
+- Added native macOS `under-window` Vibrancy to the Web Sidebar. The Electron
+  window and Renderer roots remain transparent behind a zero-alpha Sidebar
+  mask while the main content stays opaque, and the material remains active
+  when the window loses focus.
 - Added desktop resource inspection and repair guidance, GUI settings and secure
   credential access, Vitest component coverage, Electron end-to-end tests, and
   a real development-mode Electron workflow smoke test.
@@ -50,7 +54,7 @@ desktop distribution outside the current release scope.
 
 ### Validation
 
-- GUI verification currently covers 17 component/integration tests, 21 focused
+- GUI verification currently covers 21 component/integration tests, 21 focused
   Python bridge and queue tests, and 8 Electron end-to-end scenarios.
 - A real short CPU workflow smoke validates serial execution and confirms that
   a user-cancelled active task is not returned by the desktop History API.

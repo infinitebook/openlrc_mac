@@ -20,6 +20,9 @@ Python 共享服务的集成；桌面应用打包与发行仍不属于当前版�
   队列重排、重启恢复，以及实时进度与日志更新。
 - 新增 System、Light、Dark 三态主题、可持久化折叠 Sidebar、英文与简体中文界面、
   键盘和焦点行为、reduced motion，以及 React Aria 提供的可访问交互语义。
+- Web Sidebar 新增 macOS 原生 `under-window` Vibrancy。Electron 窗口和 Renderer
+  根节点在 Alpha 为 `0` 的 Sidebar 单层遮罩下保持透明，主内容仍为实色；窗口失焦时
+  原生材质继续保持 active 状态。
 - 新增桌面 Resources 状态与修复提示、GUI Settings 与安全凭据访问、Vitest 组件
   测试、Electron E2E，以及真实 development-mode Electron workflow smoke。
 
@@ -37,7 +40,7 @@ Python 共享服务的集成；桌面应用打包与发行仍不属于当前版�
 
 ### 验证
 
-- 当前 GUI 验证覆盖 17 项组件/集成测试、20 项 Python Bridge 与 Queue 聚焦测试，
+- 当前 GUI 验证覆盖 21 项组件/集成测试、21 项 Python Bridge 与 Queue 聚焦测试，
   以及 8 项 Electron E2E 场景。
 - 真实短 CPU workflow smoke 已验证串行执行，并确认用户主动取消的 active task
   不会由桌面 History API 返回。

@@ -18,6 +18,7 @@ import { z } from "zod";
 import { DesktopStateStore } from "./DesktopStateStore.js";
 import { runDevelopmentSmoke } from "./DevelopmentSmoke.js";
 import { SidecarSupervisor } from "./sidecar/SidecarSupervisor.js";
+import { getWindowMaterialOptions } from "./windowMaterial.js";
 import {
   appSettingsSchema,
   appearanceStateSchema,
@@ -101,7 +102,7 @@ function createWindow(): void {
     minWidth: 960,
     minHeight: 680,
     show: false,
-    backgroundColor: effectiveTheme === "dark" ? "#242424" : "#F6F8FB",
+    ...getWindowMaterialOptions(process.platform, effectiveTheme),
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 18, y: 18 },
     webPreferences: {

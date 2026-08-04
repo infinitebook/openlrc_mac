@@ -83,6 +83,12 @@ describe("OpenLRC Desktop development window", () => {
   });
 
   it("switches theme and Sidebar state without replacing the current route", async () => {
+    await clickSidebarThemeOption("light");
+    await browser.waitUntil(
+      async () => (await browser.execute(() => document.documentElement.dataset.theme)) === "light",
+    );
+    await expectSidebarMaterialStyles();
+
     await clickSidebarThemeOption("dark");
     await browser.waitUntil(
       async () => (await browser.execute(() => document.documentElement.dataset.theme)) === "dark",
@@ -95,6 +101,7 @@ describe("OpenLRC Desktop development window", () => {
       text: getComputedStyle(document.documentElement).getPropertyValue("--color-text").trim(),
     }));
     expect(tokens).toEqual({ canvas: "#242424", text: "#ffffff" });
+    await expectSidebarMaterialStyles();
 
     const themeBounds = await browser.execute(() => {
       const sidebar = document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect();
@@ -340,6 +347,57 @@ async function clickSidebarThemeOption(source: "light" | "system" | "dark"): Pro
     return Boolean(option);
   }, source);
   expect(clicked).toBe(true);
+}
+
+async function expectSidebarMaterialStyles(): Promise<void> {
+  const visual = await browser.execute(() => {
+    const transparentSelectors = ["html", "body", "#root", ".app-shell", ".sidebar"];
+    const transparentLayers = transparentSelectors.map((selector) => {
+      const element = document.querySelector<HTMLElement>(selector);
+      const style = element ? getComputedStyle(element) : undefined;
+      return {
+        selector,
+        found: Boolean(element),
+        backgroundColor: style?.backgroundColor ?? "",
+        backgroundImage: style?.backgroundImage ?? "",
+        backdropFilter: style?.backdropFilter ?? "",
+        opacity: style?.opacity ?? "",
+      };
+    });
+    const rootStyle = getComputedStyle(document.documentElement);
+    const content = document.querySelector<HTMLElement>(".content");
+    const contentStyle = content ? getComputedStyle(content) : undefined;
+    const canvasProbe = document.createElement("span");
+    canvasProbe.style.backgroundColor = "var(--color-canvas)";
+    document.body.append(canvasProbe);
+    const expectedCanvas = getComputedStyle(canvasProbe).backgroundColor;
+    canvasProbe.remove();
+    return {
+      transparentLayers,
+      maskOpacity: rootStyle.getPropertyValue("--sidebar-material-mask-opacity").trim(),
+      contentBackground: contentStyle?.backgroundColor ?? "",
+      contentBackgroundImage: contentStyle?.backgroundImage ?? "",
+      expectedCanvas,
+    };
+  });
+
+  expect(visual.maskOpacity).toBe("0");
+  for (const layer of visual.transparentLayers) {
+    expect(layer.found).toBe(true);
+    expect(cssColorAlpha(layer.backgroundColor)).toBe(0);
+    expect(layer.backgroundImage).toBe("none");
+    expect(layer.backdropFilter).toBe("none");
+    expect(layer.opacity).toBe("1");
+  }
+  expect(visual.contentBackground).toBe(visual.expectedCanvas);
+  expect(cssColorAlpha(visual.contentBackground)).toBe(1);
+  expect(visual.contentBackgroundImage).toBe("none");
+}
+
+function cssColorAlpha(color: string): number {
+  if (color === "transparent") return 0;
+  const rgba = color.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/);
+  return rgba ? Number(rgba[1]) : 1;
 }
 
 async function clickSettingsThemeOption(source: "light" | "system" | "dark"): Promise<void> {

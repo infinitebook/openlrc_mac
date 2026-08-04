@@ -17,6 +17,8 @@
   --color-warning-soft: #fff5dc;
   --color-danger: #d6424f;
   --color-danger-soft: #ffebed;
+  --sidebar-material-mask-rgb: 255 255 255;
+  --sidebar-material-mask-opacity: 0;
   --shadow-card: 0 8px 24px rgb(39 62 96 / 7%);
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -39,6 +41,8 @@
   --color-warning-soft: #423822;
   --color-danger: #ef6b73;
   --color-danger-soft: #492d30;
+  --sidebar-material-mask-rgb: 20 24 32;
+  --sidebar-material-mask-opacity: 0;
   --shadow-card: none;
 }
 
@@ -52,13 +56,16 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background-color: transparent;
+  background-image: none;
 }
 
 body {
   margin: 0;
   font: 14px/20px var(--font-ui);
   color: var(--color-text);
-  background: var(--color-canvas);
+  background-color: transparent;
+  background-image: none;
   -webkit-font-smoothing: antialiased;
 }
 
